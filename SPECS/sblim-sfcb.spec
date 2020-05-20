@@ -8,9 +8,9 @@ Name: sblim-sfcb
 Summary: Small Footprint CIM Broker
 URL: http://sblim.wiki.sourceforge.net/
 Version: 1.3.16
-Release: 12%{?dist}
+Release: 14%{?dist}
 Group: Applications/System
-License: EPL
+License: EPL-1.0
 Source0: http://downloads.sourceforge.net/sblim/%{name}-%{version}.tar.bz2
 Source1: sfcb.service
 # Missing man pages
@@ -127,7 +127,7 @@ cat _pkg_list
 %post 
 %{_datadir}/sfcb/genSslCert.sh %{_sysconfdir}/sfcb &>/dev/null || :
 /sbin/ldconfig
-%{_bindir}/sfcbrepos -f
+%{_bindir}/sfcbrepos -f > /dev/null 2>1
 %systemd_post sfcb.service
 
 %preun
@@ -143,6 +143,13 @@ fi;
 %files -f _pkg_list
 
 %changelog
+* Wed Mar 25 2020 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.3.16-14
+- Fix license
+
+* Wed Mar 25 2020 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.3.16-13
+- Silence sfcbrepos in %%post
+  Resolves: #1463525
+
 * Thu Nov 20 2014 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.3.16-12
 - Fix CIM clients are sometimes getting HTTP/1.1 501 Not Implemented
   Resolves: #1156093
