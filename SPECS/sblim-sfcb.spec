@@ -8,7 +8,7 @@ Name: sblim-sfcb
 Summary: Small Footprint CIM Broker
 URL: http://sblim.wiki.sourceforge.net/
 Version: 1.4.9
-Release: 24%{?dist}
+Release: 25%{?dist}
 License: EPL-1.0
 Source0: http://downloads.sourceforge.net/sblim/%{name}-%{version}.tar.bz2
 Source1: sfcb.service
@@ -41,8 +41,6 @@ Patch9: sblim-sfcb-1.4.9-fix-ppc-optimization-level.patch
 # Patch10: fixes docdir name and removes install of COPYING with license
 #   which is included through %%license
 Patch10: sblim-sfcb-1.4.9-docdir-license.patch
-# Patch11: fixes multiple definiton of variables (FTBFS with GCC 10)
-Patch11: sblim-sfcb-1.4.9-fix-multiple-definition.patch
 Provides: cim-server = 0
 Requires: cim-schema
 Requires: sblim-sfcCommon
@@ -84,12 +82,11 @@ Programming Interface (CMPI).
 %patch8 -p1 -b .fix-null-content-type-crash
 %patch9 -p1 -b .fix-ppc-optimization-level
 %patch10 -p1 -b .docdir-license
-%patch11 -p1 -b .fix-multiple-definition
 
 %build
 %configure --enable-debug --enable-uds --enable-ssl --enable-pam --enable-ipv6 \
     --enable-slp --enable-large_volume_support --enable-optimized-enumeration --enable-relax-mofsyntax \
-    CFLAGS="$CFLAGS -D_GNU_SOURCE -fPIE -DPIE" LDFLAGS="$LDFLAGS -Wl,-z,now -pie"
+    CFLAGS="$CFLAGS -D_GNU_SOURCE -fPIE -DPIE -fcommon" LDFLAGS="$LDFLAGS -Wl,-z,now -pie"
  
 make 
 
@@ -143,6 +140,9 @@ fi;
 %files -f _pkg_list
 
 %changelog
+* Thu Jan 27 2022 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.4.9-25
+- Change build flags, fix errors during the start of the service
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 1.4.9-24
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
